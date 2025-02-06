@@ -4,7 +4,7 @@ const router = express.Router();
 
 const userCtrl = require("../controllers/user");
 
-router.get("", userCtrl.getAllUsers);
-router.post("", userCtrl.createOneUser);
+// router.get("", userCtrl.getAllUsers);
+// router.post("", userCtrl.createOneUser);
 
 module.exports = router;
