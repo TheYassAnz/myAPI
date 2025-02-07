@@ -1,10 +1,9 @@
 const express = require("express");
+const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 require("dotenv").config();
-const app = express();
 
-// Middleware which intercept JSON data
-app.use(express.json());
+const app = express();
 
 mongoose
     .connect(process.env.MONGODB_URI)
@@ -14,6 +13,22 @@ mongoose
     .catch((err) => {
         console.log("Error connecting to MongoDB", err);
     });
+
+// Middleware which intercept JSON data
+app.use(bodyParser.json());
+
+app.use((req, res, next) => {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Origin, X-Requested-With, Content, Accept, Content-Type, Authorization",
+    );
+    res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, PATCH, OPTIONS",
+    );
+    next();
+});
 
 // Routes imports
 const UserRoutes = require("./routes/user");
