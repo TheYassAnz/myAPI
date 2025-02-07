@@ -1,6 +1,8 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/user");
 
+const projection = "-password -__v";
+
 exports.createOneUser = (req, res, next) => {
     const hash = bcrypt.hashSync(req.body.password, 10);
     const user = new User({
@@ -10,10 +12,14 @@ exports.createOneUser = (req, res, next) => {
         password: hash,
     });
     user.save()
-        .then(() => {
+        .then((savedUser) => {
+            // Remove password and __v from the user object
+            savedUser = savedUser.toObject();
+            delete savedUser.password;
+            delete savedUser.__v;
             res.status(201).json({
                 message: "Ok",
-                data: user,
+                data: savedUser,
             });
         })
         .catch((error) => {
@@ -26,7 +32,7 @@ exports.createOneUser = (req, res, next) => {
 };
 
 exports.findAllUsers = (req, res, next) => {
-    User.find()
+    User.find({}, projection)
         .then((users) => {
             res.status(201).json({
                 message: "Ok",
