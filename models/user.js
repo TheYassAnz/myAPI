@@ -18,6 +18,7 @@ const UserModel = mongoose.Schema({
     },
     created_at: { type: Date, default: Date.now },
     password: { type: String, required: true },
+    token: { type: String }
 });
 
 module.exports = mongoose.model("User", UserModel);
