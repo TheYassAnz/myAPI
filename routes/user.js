@@ -6,5 +6,6 @@ const userCtrl = require("../controllers/user");
 
 router.post("", userCtrl.createOneUser);
 router.get("", userCtrl.findAllUsers);
+router.delete("/:id?", userCtrl.deleteOneUser);
 
 module.exports = router;

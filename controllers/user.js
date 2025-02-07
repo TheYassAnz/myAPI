@@ -47,3 +47,24 @@ exports.findAllUsers = (req, res, next) => {
             });
         });
 };
+
+exports.deleteOneUser = (req, res) => {
+    User.deleteOne({ _id: req.params.id })
+        .then((result) => {
+            if (result.deletedCount === 1) {
+                res.status(204).end();
+            } else {
+                res.status(400).json({
+                    message: "Bad request",
+                    data: result,
+                });
+            }
+        })
+        .catch((error) => {
+            res.status(400).json({
+                message: "Bad request",
+                code: error.name,
+                data: error,
+            });
+        });
+};
