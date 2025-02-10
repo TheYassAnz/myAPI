@@ -85,3 +85,27 @@ exports.findOneUser = (req, res) => {
             });
         });
 };
+
+exports.updateOneUser = (req, res) => {
+    User.updateOne({ _id: req.params.id }, req.body)
+        .then((result) => {
+            if (result.modifiedCount === 1) {
+                res.status(200).json({
+                    message: "OK",
+                    data: req.body,
+                });
+            } else {
+                res.status(400).json({
+                    message: "Bad request",
+                    data: result,
+                });
+            }
+        })
+        .catch((error) => {
+            res.status(400).json({
+                message: "Bad request",
+                code: error.name,
+                data: error,
+            });
+        });
+};
