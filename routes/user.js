@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
 const userCtrl = require("../controllers/user");
-const authCtrl = require("../controllers/auth");
 
 router.post("/", userCtrl.createOneUser);
 router.get("", userCtrl.findAllUsers);
