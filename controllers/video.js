@@ -191,3 +191,51 @@ exports.updateVideo = async (req, res) => {
         });
     }
 };
+
+exports.deleteVideo = async (req, res) => {
+    try {
+        const video = await Video.findById(req.params.id);
+        if (!video) {
+            return res.status(404).json({
+                message: "Not Found",
+                code: "VIDEO_NOT_FOUND",
+                data: ["Video does not exist"],
+            });
+        }
+
+        if (video.user.toString() !== req.auth.userId) {
+            return res.status(403).json({
+                message: "Forbidden",
+                code: "UNAUTHORIZED_ACTION",
+                data: ["You can only delete your own videos"],
+            });
+        }
+
+        const filePath = path.join(__dirname, "../public", video.source);
+        if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+        }
+
+        if (video.formats && video.formats.length > 0) {
+            video.formats.forEach((format) => {
+                const formatPath = path.join(
+                    __dirname,
+                    "../public",
+                    format.uri,
+                );
+                if (fs.existsSync(formatPath)) {
+                    fs.unlinkSync(formatPath);
+                }
+            });
+        }
+
+        await Video.deleteOne({ _id: req.params.id });
+
+        res.status(204).end();
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+};
