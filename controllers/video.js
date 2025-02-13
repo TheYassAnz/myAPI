@@ -150,3 +150,44 @@ exports.addVideoFormat = async (req, res) => {
         });
     }
 };
+
+exports.updateVideo = async (req, res) => {
+    try {
+        const video = await Video.findById(req.params.id);
+        if (!video) {
+            return res.status(404).json({
+                message: "Not Found",
+                code: "VIDEO_NOT_FOUND",
+                data: ["Video does not exist"],
+            });
+        }
+
+        if (video.user.toString() !== req.auth.userId) {
+            return res.status(403).json({
+                message: "Forbidden",
+                code: "UNAUTHORIZED_ACTION",
+                data: ["You can only update your own videos"],
+            });
+        }
+
+        const updateData = {};
+        if (req.body.name) updateData.name = req.body.name;
+        if (req.body.user) updateData.user = req.body.user;
+
+        const updatedVideo = await Video.findByIdAndUpdate(
+            req.params.id,
+            updateData,
+            { new: true },
+        ).populate("user", "username pseudo -_id");
+
+        res.status(200).json({
+            message: "OK",
+            data: updatedVideo,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+};
