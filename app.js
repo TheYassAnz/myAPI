@@ -32,7 +32,9 @@ app.use((req, res, next) => {
 
 // Routes imports
 const UserRoutes = require("./routes/user");
+const AuthRoutes = require("./routes/auth");
 
 app.use("/api/user", UserRoutes);
+app.use("/api/auth", AuthRoutes);
 
 module.exports = app;

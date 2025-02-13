@@ -8,7 +8,7 @@ dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-exports.authenticate = (req, res) => {
+exports.authenticate = (req, res, next) => {
     if (!req.body.login || !req.body.password) {
         return res.status(400).json({
             message: "Bad Request",
@@ -22,52 +22,50 @@ exports.authenticate = (req, res) => {
             if (!user) {
                 return res.status(401).json({
                     message: "Unauthorized",
+                    code: "WRONG_CREDENTIALS",
+                    data: ["Login or password is incorrect"],
                 });
             }
-
-            bcrypt
-                .compare(req.body.password, user.password)
-                .then((valid) => {
-                    if (!valid) {
-                        return res.status(401).json({
-                            message: "Unauthorized",
+            bcrypt.compare(req.body.password, user.password, (err, result) => {
+                if (err || !result) {
+                    return res.status(401).json({
+                        message: "Unauthorized",
+                        code: "WRONG_CREDENTIALS",
+                        data: ["Login or password is incorrect"],
+                    });
+                }
+                const token = jwt.sign({ userId: user._id }, JWT_SECRET, {
+                    expiresIn: "24h",
+                });
+                const tokenDoc = new Token({
+                    token: token,
+                    user: user._id,
+                    expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                });
+                tokenDoc
+                    .save()
+                    .then(() => {
+                        return res.status(200).json({
+                            message: "Ok",
+                            data: token,
                         });
-                    }
-
-                    const token = jwt.sign({ userId: user._id }, JWT_SECRET, {
-                        expiresIn: "24h",
+                    })
+                    .catch((error) => {
+                        return res.status(400).json({
+                            message: "Bad Request",
+                            code: error.name,
+                            data: error,
+                        });
                     });
-
-                    const newToken = new Token({
-                        token: token,
-                        user: user._id,
-                    });
-
-                    newToken
-                        .save()
-                        .then(() => {
-                            res.status(201).json({
-                                message: "OK",
-                                data: token,
-                            });
-                        })
-                        .catch(() =>
-                            res.status(500).json({
-                                message: "Internal Server Error",
-                            }),
-                        );
-                })
-                .catch(() =>
-                    res.status(500).json({
-                        message: "Internal Server Error",
-                    }),
-                );
+            });
         })
-        .catch(() =>
-            res.status(500).json({
-                message: "Internal Server Error",
-            }),
-        );
+        .catch((error) => {
+            return res.status(400).json({
+                message: "Bad Request",
+                code: error.name,
+                data: error,
+            });
+        });
 };
 
 exports.auth = async (req, res, next) => {
