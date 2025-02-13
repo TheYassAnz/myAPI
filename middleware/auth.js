@@ -1,21 +1,25 @@
-const User = require("../models/user");
+const Token = require("../models/token");
+const jwt = require("jsonwebtoken");
+const dotenv = require("dotenv");
+dotenv.config();
 
-const authMiddleware = (req, res, next) => {
+const auth = (req, res, next) => {
     try {
         if (!req.headers.authorization) {
             return res.status(401).json({
                 message: "Unauthorized",
             });
         }
-        const token = req.headers.authorization;
-        User.findOne({ token: token })
-            .then((user) => {
-                if (!user) {
+        const token = req.headers.authorization.split(" ")[1];
+        const decodedToken = jwt.verify(token, process.env.JWT_SECRET);
+        Token.findOne({ token: token })
+            .then((token) => {
+                if (token.user.toString() !== decodedToken.userId) {
                     return res.status(401).json({
                         message: "Unauthorized",
                     });
                 }
-                req.auth = { userId: user._id };
+                req.auth = { userId: decodedToken.userId };
                 next();
             })
             .catch(() => {
@@ -30,4 +34,4 @@ const authMiddleware = (req, res, next) => {
     }
 };
 
-module.exports = authMiddleware;
+module.exports = auth;

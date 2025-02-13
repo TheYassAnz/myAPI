@@ -67,28 +67,3 @@ exports.authenticate = (req, res, next) => {
             });
         });
 };
-
-exports.auth = async (req, res, next) => {
-    try {
-        const token = req.headers.authorization.split(" ")[1];
-        const decodedToken = jwt.verify(token, JWT_SECRET);
-
-        const tokenDoc = await Token.findOne({
-            token: token,
-            expires_at: { $gt: new Date() },
-        });
-
-        if (!tokenDoc) {
-            return res.status(401).json({
-                message: "Unauthorized",
-            });
-        }
-
-        req.auth = { userId: decodedToken.userId };
-        next();
-    } catch {
-        return res.status(401).json({
-            message: "Unauthorized",
-        });
-    }
-};
