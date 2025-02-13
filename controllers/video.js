@@ -1,4 +1,5 @@
 const Video = require("../models/video");
+const User = require("../models/user");
 const path = require("path");
 const fs = require("fs");
 
@@ -9,6 +10,15 @@ exports.createVideo = async (req, res) => {
                 message: "Forbidden",
                 code: "UNAUTHORIZED_ACTION",
                 data: ["You can only upload videos for your own account"],
+            });
+        }
+
+        const user = await User.findById(req.auth.userId);
+        if (!user) {
+            return res.status(404).json({
+                message: "Not Found",
+                code: "USER_NOT_FOUND",
+                data: ["User does not exist"],
             });
         }
 
@@ -51,6 +61,48 @@ exports.createVideo = async (req, res) => {
         res.status(201).json({
             message: "OK",
             data: savedVideo,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+};
+
+exports.listVideos = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const perPage = parseInt(req.query.perPage) || 10;
+        const skip = (page - 1) * perPage;
+
+        let filter = { enabled: true };
+        if (req.query.name) {
+            filter.name = new RegExp(req.query.name, "i");
+        }
+        if (req.query.user) {
+            filter.user = req.query.user;
+        }
+        if (req.query.duration) {
+            filter.duration = parseInt(req.query.duration);
+        }
+
+        const total = await Video.countDocuments(filter);
+
+        const videos = await Video.find(filter)
+            .skip(skip)
+            .limit(perPage)
+            .populate("user", "username pseudo -_id")
+            .select("-__v")
+            .exec();
+
+        res.status(200).json({
+            message: "OK",
+            data: videos,
+            pager: {
+                current: page,
+                total: Math.ceil(total / perPage),
+            },
         });
     } catch (error) {
         res.status(500).json({
