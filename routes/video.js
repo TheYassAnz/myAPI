@@ -1,13 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const videoCtrl = require("../controllers/video");
-const authMiddleware = require("../middleware/auth.middleware");
+const auth = require("../middleware/auth");
 const fileUpload = require("express-fileupload");
 
-router.post("/user/:id/video", 
-    authMiddleware, 
-    fileUpload(),
-    videoCtrl.createVideo
-);
+router.post("/user/:id/video", auth, fileUpload(), videoCtrl.createVideo);
 
 module.exports = router;

@@ -14,7 +14,6 @@ mongoose
         console.log("Error connecting to MongoDB", err);
     });
 
-// Middleware which intercept JSON data
 app.use(bodyParser.json());
 
 app.use((req, res, next) => {
@@ -33,8 +32,10 @@ app.use((req, res, next) => {
 // Routes imports
 const UserRoutes = require("./routes/user");
 const AuthRoutes = require("./routes/auth");
+const VideoRoutes = require("./routes/video");
 
 app.use("/api/user", UserRoutes);
 app.use("/api/auth", AuthRoutes);
+app.use("/api", VideoRoutes);
 
 module.exports = app;
