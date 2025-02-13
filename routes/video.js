@@ -8,5 +8,6 @@ router.post("/user/:id/video", auth, fileUpload(), videoCtrl.createVideo);
 router.get("/videos", videoCtrl.listVideos);
 router.patch("/video/:id", videoCtrl.addVideoFormat);
 router.put("/video/:id", auth, videoCtrl.updateVideo);
+router.delete("/video/:id", auth, videoCtrl.deleteVideo);
 
 module.exports = router;
