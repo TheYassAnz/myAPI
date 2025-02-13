@@ -111,3 +111,42 @@ exports.listVideos = async (req, res) => {
         });
     }
 };
+
+exports.addVideoFormat = async (req, res) => {
+    try {
+        if (!req.body.format || !req.body.file) {
+            return res.status(400).json({
+                message: "Bad Request",
+                code: "MISSING_FIELDS",
+                data: ["Format and file are required"],
+            });
+        }
+
+        const video = await Video.findById(req.params.id);
+        if (!video) {
+            return res.status(404).json({
+                message: "Not Found",
+                code: "VIDEO_NOT_FOUND",
+                data: ["Video does not exist"],
+            });
+        }
+
+        video.formats = video.formats || [];
+        video.formats.push({
+            format: req.body.format,
+            uri: req.body.file,
+        });
+
+        const updatedVideo = await video.save();
+
+        res.status(200).json({
+            message: "OK",
+            data: updatedVideo,
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+};
