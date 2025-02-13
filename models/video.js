@@ -1,5 +1,16 @@
 const mongoose = require("mongoose");
 
+const VideoFormatSchema = new mongoose.Schema({
+    format: {
+        type: String,
+        required: true,
+    },
+    uri: {
+        type: String,
+        required: true,
+    },
+});
+
 const VideoModel = mongoose.Schema({
     name: {
         type: String,
@@ -11,21 +22,22 @@ const VideoModel = mongoose.Schema({
     },
     duration: {
         type: Number,
-        default: 0
+        default: 0,
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
+        ref: "User",
+        required: true,
     },
     created_at: {
         type: Date,
-        default: Date.now
+        default: Date.now,
     },
     enabled: {
         type: Boolean,
-        default: true
-    }
+        default: true,
+    },
+    formats: [VideoFormatSchema],
 });
 
 module.exports = mongoose.model("Video", VideoModel);
