@@ -13,6 +13,7 @@ exports.createVideo = async (req, res) => {
             });
         }
 
+<<<<<<< HEAD
         const user = await User.findById(req.auth.userId);
         if (!user) {
             return res.status(404).json({
@@ -22,6 +23,8 @@ exports.createVideo = async (req, res) => {
             });
         }
 
+=======
+>>>>>>> f79f93f (fix; 07-Video creation)
         if (!req.files || !req.files.source) {
             return res.status(400).json({
                 message: "Bad Request",
@@ -69,6 +72,7 @@ exports.createVideo = async (req, res) => {
         });
     }
 };
+<<<<<<< HEAD
 
 exports.listVideos = async (req, res) => {
     try {
@@ -239,3 +243,5 @@ exports.deleteVideo = async (req, res) => {
         });
     }
 };
+=======
+>>>>>>> f79f93f (fix; 07-Video creation)
