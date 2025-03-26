@@ -2,4 +2,6 @@ node_modules
 db_data
 .env
 .DS_Store
-public/videos
+
+# public files
+public
