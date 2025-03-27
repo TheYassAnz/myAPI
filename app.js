@@ -36,6 +36,6 @@ const VideoRoutes = require("./routes/video");
 
 app.use("/api/user", UserRoutes);
 app.use("/api/auth", AuthRoutes);
-app.use("/api", VideoRoutes);
+app.use("/api/video", VideoRoutes);
 
 module.exports = app;
