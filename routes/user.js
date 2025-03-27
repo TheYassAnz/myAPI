@@ -9,6 +9,7 @@ const fileUpload = require("express-fileupload");
 
 // Video creation
 router.post("/:id/video", auth, fileUpload(), videoCtrl.createVideo);
+router.get("/:id/videos", videoCtrl.listVideosByUser);
 
 router.post("/", userCtrl.createOneUser);
 router.get("", userCtrl.findAllUsers);
