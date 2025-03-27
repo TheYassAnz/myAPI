@@ -5,7 +5,7 @@ const User = require("../models/user");
 exports.createOneComment = (req, res, next) => {
     const comment = new Comment({
         body: req.body.body,
-        user: req.auth.user,
+        user: req.auth.userId,
         video: req.params.id,
     });
     comment
