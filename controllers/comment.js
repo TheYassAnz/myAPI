@@ -1,6 +1,4 @@
 const Comment = require("../models/comment");
-const Video = require("../models/video");
-const User = require("../models/user");
 
 exports.createOneComment = (req, res, next) => {
     const comment = new Comment({
@@ -18,6 +16,21 @@ exports.createOneComment = (req, res, next) => {
         })
         .catch(() => {
             res.status(404).json({
+                message: "Not found",
+            });
+        });
+};
+
+exports.getAllComments = (req, res, next) => {
+    Comment.find({ video: req.params.id })
+        .then((result) => {
+            res.status(200).json({
+                message: "OK",
+                data: result,
+            });
+        })
+        .catch(() => {
+            res.status(401).json({
                 message: "Not found",
             });
         });
