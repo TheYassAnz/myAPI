@@ -112,6 +112,58 @@ exports.listVideos = async (req, res) => {
     }
 };
 
+exports.listVideosByUser = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1;
+        const perPage = parseInt(req.query.perPage) || 10;
+        const skip = (page - 1) * perPage;
+
+        const user = await User.findById(req.params.id);
+        if (!user) {
+            return res.status(404).json({
+                message: "Not Found",
+                code: "USER_NOT_FOUND",
+                data: ["User does not exist"],
+            });
+        }
+
+        let filter = {
+            enabled: true,
+            user: req.params.id,
+        };
+
+        if (req.query.name) {
+            filter.name = new RegExp(req.query.name, "i");
+        }
+        if (req.query.duration) {
+            filter.duration = parseInt(req.query.duration);
+        }
+
+        const total = await Video.countDocuments(filter);
+
+        const videos = await Video.find(filter)
+            .skip(skip)
+            .limit(perPage)
+            .populate("user", "username pseudo -_id")
+            .select("-__v")
+            .exec();
+
+        res.status(200).json({
+            message: "OK",
+            data: videos,
+            pager: {
+                current: page,
+                total: Math.ceil(total / perPage),
+            },
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Internal Server Error",
+            error: error.message,
+        });
+    }
+};
+
 exports.addVideoFormat = async (req, res) => {
     try {
         if (!req.body.format || !req.body.file) {
